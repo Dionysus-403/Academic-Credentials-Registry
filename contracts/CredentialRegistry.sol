@@ -150,5 +150,33 @@ function registerCredential(bytes32 credentialHash)
 
     emit CredentialIssued(credentialId, msg.sender);
 }
+    // 12. Verify an academic credential
+    function verifyCredential(
+        bytes32 credentialId,
+        bytes32 credentialHash
+    )
+        external
+        view
+        returns (bool)
+    {
+        Credential storage credential = credentials[credentialId];
+
+        // Check if the credential exists
+        if (credential.status == CredentialStatus.NotIssued) {
+            return false;
+        }
+
+        // Check if the credential hash matches
+        if (credential.credentialHash != credentialHash) {
+            return false;
+        }
+
+        // Check if the credential is active
+        if (credential.status != CredentialStatus.Active) {
+            return false;
+        }
+
+        return true;
+    }
    
 }
