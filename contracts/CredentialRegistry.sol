@@ -34,12 +34,16 @@ contract CredentialRegistry {
         address indexed issuer
     );
 
-  
+    event CredentialRevoked(
+        bytes32 indexed credentialId,
+        address indexed admin
+    );
 
     event IssuerAuthorized(address indexed issuer);
     event IssuerRemoved(address indexed issuer);
     event AdminAdded(address indexed admin);
     event AdminRemoved(address indexed admin);
+
 
     // 5. Access control modifiers
     modifier onlyAdmin() {
@@ -178,5 +182,29 @@ function registerCredential(bytes32 credentialHash)
 
         return true;
     }
-   
+   // 13. Revoke an academic credential
+    function revokeCredential(bytes32 credentialId)
+        external
+        onlyAdmin
+    {
+        require(
+            credentials[credentialId].status !=
+                CredentialStatus.NotIssued,
+            "Credential does not exist"
+        );
+
+        require(
+            credentials[credentialId].status ==
+                CredentialStatus.Active,
+            "Credential is not active"
+        );
+
+        credentials[credentialId].status =
+            CredentialStatus.Revoked;
+
+        emit CredentialRevoked(
+            credentialId,
+            msg.sender
+        );
+    }
 }
